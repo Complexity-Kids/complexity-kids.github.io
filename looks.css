@@ -69,6 +69,8 @@ html:not(.asking) .sky>#who{--tx:1px;--ty:50%;--long:calc(5*var(--u));bottom:cal
 /* Adults: on the home page the neuron stands large in the middle, above its balloon and the headline */
 html[data-look][data-look=classic] .sky #who{--turn:180deg;--tx:50%;--ty:0px;--long:34px;position:relative;inset:auto;flex-direction:column-reverse;align-items:center;gap:22px;margin:0 0 20px}
 html[data-look][data-look=classic] .sky #who>.pal{display:block;height:min(30svh,270px);width:auto;aspect-ratio:388/455;align-self:center;margin:0;background:var(--pal) center/contain no-repeat}html:not(.asking)[data-look][data-look=classic] .sky #who{--long:24px;gap:16px}
+/* A haze behind the words keeps the terms of the network from running through them */
+html[data-look=classic] .say1:has(>#who)>:is(h1,p){position:relative}html[data-look=classic] .say1:has(>#who)>:is(h1,p)::before{content:"";position:absolute;z-index:-1;inset:-12px -30px;border-radius:40px;background:rgba(235,232,225,.95);filter:blur(13px)}
 html[data-look=classic] .say1:has(>#who)::before{inset:0 13%;background:radial-gradient(closest-side,rgba(235,232,225,.96) 0,rgba(235,232,225,.9) 55%,rgba(235,232,225,0) 100%)}
 @media(min-width:761px){html[data-look][data-look=classic] .sky #who #who-box{width:580px;padding:16px 22px}html[data-look][data-look=classic] .sky #who-box [role=group]{grid-template-columns:repeat(5,1fr)}html[data-look][data-look=classic] .sky #who-box [data-age]{grid-column:auto}html[data-look][data-look=classic] .sky #who #who-shut{top:2px;right:4px}}
 @media(max-width:760px),(max-height:780px){html.asking[data-look=classic] .say1 p{display:none}}
