@@ -20,9 +20,15 @@
 #who-tail{position:absolute;left:var(--tx,calc(100% - 62px));top:var(--ty,100%);width:32px;height:var(--long,38px);margin-left:-16px;overflow:visible;transform-origin:50% 0;rotate:var(--turn,0deg)}#who-tail path{fill:#fff;stroke:var(--ink);stroke-width:var(--bw);stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .ages button{min-height:46px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:23px;background:var(--page);color:var(--ink);font:400 1.25rem/1.2 var(--hand);cursor:pointer}.ages button:hover{background:#fff}.ages button[aria-pressed=true]{background:var(--yellow)}
 #who-box{position:relative;z-index:1;width:340px;padding:20px 22px 22px}#who-q{margin:0 0 14px;padding-inline:26px;text-align:center;font-size:1.2rem;line-height:1.25;text-wrap:balance}
-#who-note{margin-top:10px;font:400 .84rem/1.3 var(--read);color:var(--soft);text-align:center}
+/* Everything in a balloon has one typeface: --hand, and for adults --sans */
+[data-look=classic] #who{font-family:var(--sans)}
+#who-note{margin-top:10px;font-size:1rem;line-height:1.3;font-weight:400;color:var(--soft);text-align:center}
 #who-box [role=group]{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#who-box [data-age]{grid-column:span 2;padding:6px 4px;white-space:nowrap}#who-box [data-age]:nth-child(n+4){grid-column:span 3}
-#who #who-shut{position:absolute;top:6px;right:8px;width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:400 1.7rem/1 var(--read)}
+#who #who-shut{position:absolute;top:6px;right:8px;width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:0}
+/* The cross is drawn, because each typeface has a different one */
+#who-shut::before,#who-shut::after{content:"";position:absolute;left:50%;top:50%;width:15px;height:2px;margin:-1px 0 0 -7.5px;border-radius:1px;background:currentColor;rotate:45deg}#who-shut::after{rotate:-45deg}
+/* The figures of Londrina match its letters only in the heavy weight */
+[data-look=badge] #who :is(#who-q,#who-note,#who-tab,[data-age]){font-weight:900}:is([data-look=badge],[data-look=network],[data-look=poster]) #who-shut::before,:is([data-look=badge],[data-look=network],[data-look=poster]) #who-shut::after{height:3px;margin-top:-1.5px}
 #who #who-tab{position:relative;z-index:1;display:block;min-height:44px;padding:6px 16px;border:0;border-radius:calc(var(--br) - var(--bw));background:none;color:var(--ink);white-space:nowrap}#who #who-tab:hover{background:none;text-decoration:underline;text-underline-offset:4px}
 html:not(.asking) #who-box,.asking #who #who-tab{display:none}
 [data-look=badge] #who{--bw:4px;--br:30px}[data-look=network] #who{--bw:3px;--br:34px}[data-look=poster] #who{--bw:4px;--br:30px}[data-look=classic] #who{--bw:1px;--br:26px;--pal:url(mascots/neuron.svg)}
@@ -66,6 +72,7 @@ html:not(.welcome) .say1>.pal.pal,html:not(.welcome) .sp.guy{display:none}
 @media(max-width:860px){[data-look=poster] .sky #who-box{width:auto}[data-look=poster] .sky #who{align-items:stretch}[data-look=poster] .sky #who,.asking[data-look=poster] .sky #who{position:relative;inset:auto;order:8;margin-top:24px;--tx:50%}.asking[data-look=poster] .say1>.pal.pal{margin-top:36px}[data-look=poster] .say1>.pal.pal{aspect-ratio:344/316}html:not(.asking)[data-look=poster] .say1>.pal.pal{margin-top:16px}}
 
 /* The labels in the balloon, sized for the width of each typeface */
+[data-look=network] #who-note{font-size:.86rem}[data-look=poster] #who-note{font-size:.74rem}[data-look=classic] #who-note{font-size:.8rem}
 [data-look=badge] #who-box [data-age]{font-size:1.15rem}[data-look=network] #who-box [data-age]{font-size:1rem}[data-look=poster] #who-box [data-age]{font-size:.86rem}[data-look=poster] #who-q{font-size:1.1rem}
 @media(max-width:375px){[data-look=network] #who-box [data-age]{font-size:.92rem}[data-look=classic] #who-box [data-age]{font-size:.92rem}[data-look=poster] #who-box [data-age]{font-size:.76rem}[data-look=poster] #who-q{font-size:1rem}}
 
