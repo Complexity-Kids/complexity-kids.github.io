@@ -69,11 +69,11 @@ main>section.sky{position:relative;isolation:isolate;overflow:hidden;height:calc
 :is([data-look=crayon],[data-look=badge]) .stage>.sp{--u:min(1.8cqh,1.05cqw,9px)}
 :is([data-look=crayon],[data-look=badge]) .sp.sun{top:max(1.5*var(--u),50% - 34*var(--u))}:is([data-look=crayon],[data-look=badge]) .sp.cloud{top:max(2.5*var(--u),50% - 32*var(--u))}
 /* Beside the open balloon the mascot leaves room for it, and on smaller screens the sun, which it would cover, waits until it folds */
-@media(orientation:landscape){.asking:is([data-look=crayon],[data-look=badge]) .stage>.sp{--u:min(1.8cqh,1.05cqw,9px,max(3px,(50cqw - 312px)/22))}}
-@media(orientation:landscape) and (max-height:900px) and (max-width:1600px){.asking:is([data-look=crayon],[data-look=badge]) .sp.sun{visibility:hidden}}
+@media(orientation:landscape){.welcome:is([data-look=crayon],[data-look=badge]) .stage>.sp{--u:min(1.8cqh,1.05cqw,9px,max(3px,(50cqw - 312px)/22))}}
+@media(orientation:landscape) and (max-height:900px) and (max-width:1600px){.welcome:is([data-look=crayon],[data-look=badge]) .sp.sun{visibility:hidden}}
 @media(orientation:landscape) and (max-width:1100px){.sky>#who #who-box{padding:16px 14px 14px}}
 }}
-.still{position:absolute;z-index:4;right:16px;bottom:14px;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:22px;background:var(--page);color:var(--ink);font:400 1.2rem/1.2 var(--hand);cursor:pointer}
+.still{position:absolute;z-index:4;left:16px;bottom:14px;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:22px;background:var(--page);color:var(--ink);font:400 1.2rem/1.2 var(--hand);cursor:pointer}
 .paused *,.away *{animation-play-state:paused!important}
 @keyframes drift{to{transform:translateX(5vw)}}@keyframes rain{0%{transform:translateY(0);opacity:0}12%{opacity:1}75%{opacity:1}100%{transform:translateY(calc(15*var(--u)));opacity:0}}@keyframes rise{0%{transform:none;opacity:0}20%,70%{opacity:1}100%{transform:translateY(calc(-13*var(--u)));opacity:0}}@keyframes hi{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}@keyframes hop{40%{transform:translateY(-14%)}70%{transform:none}84%{transform:translateY(-4%)}}@keyframes swim{from{transform:translateX(100vw) }to{transform:translateX(-20vw)}}
 
