@@ -9,7 +9,8 @@ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],unit=v=>{const r=Math.hypot(...v)||1;return v.map(x=>x/r)},rv=()=>unit([rnd()-.5,rnd()-.5,rnd()-.5]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const PIECES=[3,3,2,2],K=20,fog=document.createElement('canvas'),fx=fog.getContext('2d');
 const tint=(c,k)=>'#'+[1,3,5].map((i,q)=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+[235,232,225][q]*k).toString(16).padStart(2,'0')).join(''),shade=(c,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
-const FULL=26; // Seconds for the network to grow to full size
+const FULL=small?26:8; // Seconds for the network to grow to full size. The small ones run through this six times as fast
+const PACE=33.3,IDLE=45; // Milliseconds between drawings, and seconds without a visitor before the network rests
 // The network: its groups (G), terms (N) and connections (E).
 const GROUPS=NETWORK.groups,glow={};
 const G=Object.fromEntries(GROUPS.map(([id,name,color,about,icon])=>[id,{id,name,color,about,icon,pale:tint(color,.62),mid:tint(color,.25),dark:shade(color,.5),deep:shade(color,.74)}]));
@@ -63,7 +64,7 @@ order.forEach((n,i)=>n.t0=i?1+(FULL-5)*(i/N.length)**.72:0);
 const busy=N.filter(n=>outs(n).length>(small?0:2));
 
 // ---- State
-const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,active=!small,held=0,sx=0,sy=0,head=0,last=0,raf=0,next=.4;
+const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=33,due=0,woke=performance.now(),calm=1,quick=false,pulses=[],T=0,age=still?1e3:0,active=!small,held=0,sx=0,sy=0,head=0,last=0,raf=0,next=.4;
 function size(){if(!cv.clientWidth)return;W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt([3.6e6,2.2e6,0][slow]/(W*H||1))));cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);kick()}
 
 // ---- Signals travel along an axon from the first term to the second. A neuron that receives a signal fires at once:
@@ -149,7 +150,7 @@ function draw(){
 let blocks=[];
 function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll(small?'#trio .told:not([hidden])':'#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
 function labels(){
- const b=1;if(!(frame++%15))blocked();
+ const b=1;if(!(frame++%8))blocked();
  const x0=!small&&open<.05&&tz<1.05?Math.max(4,(W-FW)/2):4,boxes=[...blocks],body=N.filter(n=>n.f===1&&n.g1>.3).map(n=>{const r=n.r*n.q.s*U*.8;return[n.q.x-r,n.q.y-r,n.q.x+r,n.q.y+r,n]}),rank=n=>(n===sel||n===hover?100:0)+(lit&&lit.has(n)?20:0)+n.q.z+n.links.length*.03+(n.shown?.5:0),hit=(B,o)=>B[0]<o[2]&&B[2]>o[0]&&B[1]<o[3]&&B[3]>o[1];
  cx.textBaseline='middle';cx.lineJoin='round';
  for(const n of[...N].sort((a,b)=>rank(b)-rank(a))){if((n.f<1&&n!==hover)||n.g1<.5){n.shown=false;n.la=0;continue}
@@ -157,9 +158,9 @@ function labels(){
   const spots=[[n.q.x+r,n.q.y],[n.q.x-r-w,n.q.y],[n.q.x-w/2,n.q.y-r-h],[n.q.x-w/2,n.q.y+r+h]],tryAt=[n.side||0,0,1,2,3];let ok=null;
   if(small)for(const k of[2,3])spots[k][0]=Math.max(8,Math.min(W-w-8,spots[k][0])); // In a small space, labels above and below stay inside the frame
   for(const k of tryAt){const[x,y]=spots[k],B=[x-3,y-h,x+w+3,y+h];if(B[0]<x0||B[2]>W-x0||B[1]<4||B[3]>H-4||boxes.some(o=>hit(B,o))||body.some(o=>o[4]!==n&&hit(B,o)))continue;ok=[x,y];n.side=k;boxes.push(B);break}
-  n.shown=!!ok;n.box=ok&&boxes[boxes.length-1];n.la=(n.la||0)+((ok?1:0)-(n.la||0))*.18;if(!ok)continue;
+  n.shown=!!ok;n.box=ok&&boxes[boxes.length-1];n.la=(n.la||0)+((ok?1:0)-(n.la||0))*.33;if(!ok)continue;
   cx.globalAlpha=b*(paused?1:n.la)*(big||lit?1:Math.max(.66,Math.min(1,.86+.4*n.q.z)));cx.lineWidth=5;cx.strokeStyle='rgba(235,232,225,.9)';cx.strokeText(n.name,...ok);cx.fillStyle='#22211d';cx.fillText(n.name,...ok)}}
-const lighter=()=>{if(slow<2){slow++;avg=16;size()}};
+const lighter=()=>{if(slow<2){slow++;avg=33;size()}};
 let frame=0,inView=true; // Drawing stops while the network is scrolled out of view
 // Keeps a small network, or the lit part of it, in the middle of the free space under the definition
 function center(k){const S=N.filter(n=>n.q&&(!lit||lit.has(n)));if(!S.length)return false;const X=S.map(n=>n.q.x),Y=S.map(n=>n.q.y),dx=W/2-(Math.min(...X)+Math.max(...X))/2,dy=(H+head)/2-(Math.min(...Y)+Math.max(...Y))/2;sx+=dx*k;sy+=dy*k;return Math.hypot(dx,dy)>.5}
@@ -167,16 +168,21 @@ function ease(dt){const k=1-Math.exp(-dt*4),c=small&&center(Math.min(1,k*.7));
  if(ty!==null){let d=(ty-yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;yaw+=d*k;pitch+=(tp-pitch)*k;if(Math.abs(d)<.003&&Math.abs(tp-pitch)<.003)ty=null}
  zoom+=(tz-zoom)*k;const want=$('panel').hidden?0:1;open+=(want-open)*k;return c||ty!==null||Math.abs(tz-zoom)>.002||Math.abs(want-open)>.003}
 function loop(t){
- // About 60 drawings a second are enough. Faster screens skip every other one, which halves the work.
- if(t-last<10.5){raf=requestAnimationFrame(loop);return}
- raf=0;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(!paused){step(dt)}const moving=ease(paused&&still?1:dt);
+ // 30 drawings a second are enough for a network that moves this slowly. While someone turns or zooms it, it draws up to 60.
+ if(t-last<10.5||!drag&&!quick&&t<due-5){raf=requestAnimationFrame(loop);return}
+ due=Math.max(due+PACE,t);
+ raf=0;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;
+ // When nobody has touched the page for a while, the network slows down and then rests, which saves the battery. Any movement wakes it.
+ const awake=t-woke<IDLE*1e3||age<FULL;calm+=((awake?1:0)-calm)*(1-Math.exp(-dt*(awake?3:1.2)));
+ if(!paused)step(dt*calm);const moving=quick=ease(paused&&still?1:dt);
  // A slower computer draws less detail once the network has been scrolled out of view, where the change is hidden.
  // Only a very slow one changes at once. This comes before drawing, because a change of size clears the canvas.
  if(age>6&&raw<200){avg+=(raw-avg)*.03;if(avg>90)lighter()}
  draw();
  // size() may already have asked for the next frame. A second request would start a second loop.
- if(!raf&&inView&&active&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
+ if(!raf&&inView&&active&&(!paused&&(awake||calm>.01)||moving||drag))raf=requestAnimationFrame(loop)}
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+for(const e of['pointermove','pointerdown','keydown','scroll'])addEventListener(e,()=>{const t=performance.now(),slept=t-woke>IDLE*1e3;woke=t;if(slept&&!paused&&inView&&active)kick()},{passive:true});
 
 // ---- Choosing
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e},dot=(c,icon)=>{const i=el('i');if(icon){i.className='icon';i.style.color=c;i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>'}else i.style.background=c;return i},btn=(x,f)=>{const b=el('button',x);b.type='button';b.onclick=f;return b};
@@ -217,7 +223,7 @@ opts($('go'),'Choose a term');marks();
 const zoomBy=f=>{tz=Math.max(.6,Math.min(2.4,tz*f));kick()};$('in').onclick=()=>zoomBy(1.2);$('out').onclick=()=>zoomBy(1/1.2);
 $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-.12;pulses=[];kick()};
 const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick();dispatchEvent(new CustomEvent('networkpause',{detail:paused}))};label();
-new IntersectionObserver(s=>{inView=s[s.length-1].isIntersecting;if(inView)kick();else if(avg>27)lighter()},{rootMargin:'-1px'}).observe(cv);new ResizeObserver(()=>{size();blocked()}).observe(cv);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
+new IntersectionObserver(s=>{inView=s[s.length-1].isIntersecting;if(inView)kick();else if(avg>40)lighter()},{rootMargin:'-1px'}).observe(cv);new ResizeObserver(()=>{size();blocked()}).observe(cv);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
 if(small){addEventListener('networkpause',e=>{paused=e.detail;if(active)kick()});if(o.paused)paused=true;yaw=0;
  return{clear(){clear();kick()},show(v){if(!v)clear();active=v;held=0;if(v){draw();center(1);age=paused?1e3:0;pulses=[];kick()}}}}
 window.__net={get paused(){return paused},fire,get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
