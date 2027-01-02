@@ -1,6 +1,7 @@
 // The visitor's age group decides which look the site has. It loads in the head, so that a page never shows the wrong look first.
-// Until a visitor chooses, the site shows the version for ages 6 to 8. The mascot of each version asks for the age in a speech bubble: open on the first page of a first visit, then folded to a small bubble with the age group.
-// On the home page the large mascot asks. On every other page, and for adults, a small one asks from the corner.
+// Until a visitor chooses, the site shows the version for ages 6 to 8. The mascot of each version asks for the age in a speech bubble: open on the page where a visitor arrives, on every visit, then folded to a small bubble with the age group.
+// Arriving means coming from anywhere but another page of this site.
+// On the home page the large mascot asks. On every other page a small one asks from the corner.
 // The choice is kept in the visitor's own browser. A link that ends in ?age=adult or ?age=9-12 also sets it.
 const LOOKS={__proto__:null,"0-5":"crayon","6-8":"badge","9-12":"network","13-18":"poster",adult:"classic"};
 {
@@ -9,12 +10,11 @@ try{if(LOOKS[asked]){localStorage.setItem("age-group",asked);
  // The address drops it once it is kept, so that going back to the page does not undo a later choice
  const u=new URL(location.href);u.searchParams.delete("age");try{history.replaceState(null,"",u.href)}catch(e){}}
 age=localStorage.getItem("age-group")}catch(e){keeps=false;age=asked}
-let first=!LOOKS[age];
-try{if(localStorage.getItem("seen"))first=false;localStorage.setItem("seen","1")}catch(e){}
+const nav=performance.getEntriesByType("navigation")[0],arrived=!document.referrer.startsWith(location.origin+"/")&&!(nav&&nav.type==="back_forward");
 const name=a=>a==="adult"?"Adult":"Ages "+a.replace("-","–");
-// The home page has a place for the bubble beside each large mascot. Adults have none there, so theirs stays in the corner
+// The home page has a place for the bubble beside each large mascot. The one for adults leaves the middle for the corner while someone explores the network
 const place=()=>{const who=document.querySelector("#who");if(!who)return;const look=root.dataset.look,say=document.querySelector(".sky .say1");
- if(!say||look==="classic")document.querySelector(".top").after(who);else if(look==="network")say.querySelector(".pal").after(who);else if(look==="poster")say.append(who);else say.after(who)};
+ if(!say||look==="classic"&&document.body.classList.contains("explore"))document.querySelector(".top").after(who);else if(look==="network"||look==="classic")say.querySelector(".pal").after(who);else if(look==="poster")say.append(who);else say.after(who)};
 const wear=a=>{age=LOOKS[a]?a:null;const now=age||"6-8";root.dataset.look=LOOKS[now];for(const b of document.querySelectorAll("[data-age]"))b.setAttribute("aria-pressed",b.dataset.age===now);const t=document.querySelector("#who-tab");if(t)t.textContent=name(now);place()};
 wear(age);
 // Where a browser keeps nothing, the links carry the choice along
@@ -33,7 +33,8 @@ document.addEventListener("DOMContentLoaded",()=>{wear(age);carry();neurons();fo
  // The balloon is placed in the units of the drawing (--u), so it has to know how large the mascot is: 46 units wide
  const guy=document.querySelector(".guy");
  if(guy&&"ResizeObserver"in window)new ResizeObserver(()=>{if(guy.offsetWidth)who.style.setProperty("--u",guy.offsetWidth/46+"px")}).observe(guy);
- wear(age);open(first);
+ wear(age);open(arrived);
+ if(document.querySelector("#sky")){let was=false;new MutationObserver(()=>{const on=document.body.classList.contains("explore");if(on===was)return;was=on;if(on)open(false);place()}).observe(document.body,{attributeFilter:["class"]})}
  tab.addEventListener("click",()=>open(true,true));who.querySelector("#who-shut").addEventListener("click",()=>open(false,true));
  who.addEventListener("keydown",e=>{if(e.key==="Escape")open(false,true)});
  for(const a of document.querySelectorAll('a[href="#who"]'))a.addEventListener("click",e=>{e.preventDefault();open(true,true)});

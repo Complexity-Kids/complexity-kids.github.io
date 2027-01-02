@@ -66,6 +66,14 @@ html:not(.asking) .sky>#who{--tx:1px;--ty:50%;--long:calc(5*var(--u));bottom:cal
 [data-look=badge] #who-box [data-age]{font-size:1.15rem}[data-look=network] #who-box [data-age]{font-size:1rem}[data-look=poster] #who-box [data-age]{font-size:.86rem}[data-look=poster] #who-q{font-size:1.1rem}
 @media(max-width:375px){[data-look=network] #who-box [data-age]{font-size:.92rem}[data-look=classic] #who-box [data-age]{font-size:.92rem}[data-look=poster] #who-box [data-age]{font-size:.76rem}[data-look=poster] #who-q{font-size:1rem}}
 
+/* Adults: on the home page the neuron stands large in the middle, above its balloon and the headline */
+html[data-look][data-look=classic] .sky #who{--turn:180deg;--tx:50%;--ty:0px;--long:34px;position:relative;inset:auto;flex-direction:column-reverse;align-items:center;gap:22px;margin:0 0 20px}
+html[data-look][data-look=classic] .sky #who>.pal{display:block;height:min(30svh,270px);width:auto;aspect-ratio:388/455;align-self:center;margin:0;background:var(--pal) center/contain no-repeat}html:not(.asking)[data-look][data-look=classic] .sky #who{--long:24px;gap:16px}
+html[data-look=classic] .say1:has(>#who)::before{inset:0 13%;background:radial-gradient(closest-side,rgba(235,232,225,.96) 0,rgba(235,232,225,.9) 55%,rgba(235,232,225,0) 100%)}
+@media(min-width:761px){html[data-look][data-look=classic] .sky #who #who-box{width:580px;padding:16px 22px}html[data-look][data-look=classic] .sky #who-box [role=group]{grid-template-columns:repeat(5,1fr)}html[data-look][data-look=classic] .sky #who-box [data-age]{grid-column:auto}html[data-look][data-look=classic] .sky #who #who-shut{top:2px;right:4px}}
+@media(max-width:760px),(max-height:780px){html.asking[data-look=classic] .say1 p{display:none}}
+@media(max-width:760px){html[data-look][data-look=classic] .sky #who{margin-bottom:14px}html[data-look][data-look=classic] .sky #who>.pal{height:min(22svh,190px)}html[data-look=classic] .say1:has(>#who)::before{inset:0 -20%}}
+
 /* What only some looks show: the class "for" and the looks it is for. It works on any element, but one that has a flex or grid layout of its own loses it */
 .for{display:none!important}
 [data-look=crayon] .for.crayon,[data-look=badge] .for.badge,[data-look=network] .for.network,[data-look=poster] .for.poster,[data-look=classic] .for.classic{display:revert!important}
