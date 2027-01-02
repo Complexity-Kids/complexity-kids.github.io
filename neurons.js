@@ -249,6 +249,3 @@ if(small){addEventListener('networkpause',e=>{paused=e.detail;if(active)kick()})
 window.__net={get paused(){return paused},fire,get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
 }
 network(NETWORK);
-// Beside What is complexity?, three small networks take turns, one for each category. The icons above them choose one, and the name to their right is that of the one on view.
-// Each term has its place (left to right, bottom to top, back to front) and the side where its label is tried first (0 right, 1 left, 2 above, 3 below).
-// They are set up only when someone scrolls near them.
