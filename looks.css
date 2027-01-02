@@ -54,6 +54,8 @@ html:not(.welcome) .say1>.pal.pal,html:not(.welcome) .sp.guy{display:none}
 .welcome .sp:is(.house,.rise){visibility:hidden}
 @media(max-width:900px) and (orientation:portrait),(max-width:700px){html .sky>#who.ages{--turn:0deg;--tx:50%;--ty:100%;--long:min(54px,8*var(--u));left:12px;right:12px;bottom:calc(max(7%,9*var(--u)) + 42*var(--u) + 12px);max-width:none;align-items:center}.welcome .sp:is(.house,.rise){visibility:visible}}
 @media(max-width:900px) and (orientation:portrait),(max-width:700px){.sky>#who #who-box{max-width:340px}}
+/* Small upright tablets need a taller drawing, or the open balloon covers the words */
+@media(min-width:701px) and (max-width:900px) and (orientation:portrait){.welcome main>section.sky:has(>#who){min-height:890px}}
 @media(max-width:700px){.sky>#who{--u:min(.82svh,1.7vw)}.welcome main>section.sky:has(>#who){min-height:clamp(810px,204vw,900px)}}@media(max-width:700px) and (max-height:480px){.welcome main>section.sky:has(>#who){min-height:640px}}
 /* Ages 9 to 12: under the mascot, above the headline */
 [data-look=network] .sky #who{--turn:180deg;--tx:50%;--ty:0px;--long:34px;align-items:center;margin:16px 0 20px}
