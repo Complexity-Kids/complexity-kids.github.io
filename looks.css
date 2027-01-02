@@ -102,7 +102,7 @@ html[data-look=classic] .say1:has(>#who)::before{inset:0 13%;background:radial-g
 #web{display:none}[data-look=network] #web{display:block}
 :is([data-look=network],[data-look=poster],[data-look=classic]) :is(.scene,.still){display:none}
 :is([data-look=poster],[data-look=classic]) :is([data-art],.wave,.kid){display:none!important}
-html:not([data-look=classic]) :is(#net,#groups,#tools,#panel){display:none}
+html:not([data-look=classic]) :is(#net,#fog,#groups,#tools,#panel){display:none}
 /* Clean drawings in place of crayon ones */
 :is([data-look=badge],[data-look=network]) [data-art] g{filter:none}:is([data-look=badge],[data-look=network]) [data-art] .ink{stroke-width:4.4}[data-look] .w{font-family:var(--hand)}
 
